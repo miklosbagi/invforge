@@ -28,6 +28,10 @@ class Profile:
     # one address (Sigenergy's general_alarm7, 30281); mechanism kept
     # generic since it's a real firmware behavior, not scenario data.
     non_anchor_addresses: frozenset[int] = frozenset()
+    # Raw word a range read returns for an in-span address no register
+    # (and no scenario value) covers. Real firmware differs here: some
+    # zero-fill, Solinteg returns 0xFFFF for unmapped words.
+    fill_value: int = 0
 
     _by_unit_address: dict[int, dict[int, RegisterDef]] = field(init=False, repr=False, compare=False)
     _by_name: dict[str, RegisterDef] = field(init=False, repr=False, compare=False)

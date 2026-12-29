@@ -11,9 +11,9 @@ from invforge.core.profile import Profile
 
 
 def _load() -> dict[str, dict[str, Profile]]:
-    from . import sigenergy
+    from . import sigenergy, solinteg
 
-    return {"sigenergy": sigenergy.FIRMWARES}
+    return {"sigenergy": sigenergy.FIRMWARES, "solinteg": solinteg.FIRMWARES}
 
 
 VENDORS: dict[str, dict[str, Profile]] = _load()

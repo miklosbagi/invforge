@@ -23,7 +23,9 @@ simulator built for [sigennut](https://github.com/miklosbagi/sigennut);
 ported here as the first profile (`invforge/profiles/sigenergy/`) so the
 same emulator can grow to cover other inverter/BESS families
 (Deye/SunSynk, Victron GX, Growatt, SolarEdge, ...) as they're needed by
-the NUT driver work sigennut supports, or other consumers.
+the NUT driver work sigennut supports, or other consumers. The second
+profile, `invforge/profiles/solinteg/`, models a Solinteg MHT hybrid
+inverter.
 
 ## Quickstart
 
@@ -41,7 +43,8 @@ available, rather than silently guessing.
 
 Then point any Modbus TCP client at `127.0.0.1:5020` — same units/register
 addresses as the real device the profile models. Sigenergy's SigenStor
-uses unit 247 (plant) and unit 1 (inverter strings).
+uses unit 247 (plant) and unit 1 (inverter strings). Solinteg's MHT uses
+unit 255, holding registers (FC3) only.
 
 ## HTTP control API (port 8080 by default)
 
@@ -132,6 +135,23 @@ Sigenergy's own register table is deliberately not the full ~280-entry
 spec — see that same module docstring for scope (the subset relevant to
 a UPS/battery-backup driver, matching what the specific real
 installation this was validated against actually has).
+
+Solinteg's profile goes the other way and maps *everything* the real
+device serves: a read-only sweep of the whole 0–65535 address space on a
+real MHT-10K-25 found about 2,000 fields. About 200 are named per
+Solinteg's V00.03 register table, about 220 per the SunSpec models the
+device also exposes at 40000–40325, and the rest are undocumented
+`reg_<address>` entries. They live in a generated `register_map.csv`
+rather than hand-written Python. This firmware accepts only about 1,650
+specific addresses as a read's starting address (listed in
+`read_anchors.txt`), so its `non_anchor_addresses` is derived as
+everything else in the map's span. Unmapped words read as `0xFFFF` on
+the real device, reproduced via `Profile.fill_value` (default `0`).
+Device quirks the simulator does *not* reproduce are listed in
+`invforge/profiles/solinteg/firmwares/V10_04_V12_12/registers.py`'s
+module docstring. Among them, reading register 4000 makes the real
+inverter blank its serial number for as long as that connection stays
+open, and the DuoCom stick accepts at most two Modbus TCP clients at once.
 
 ## Adding a new vendor profile
 

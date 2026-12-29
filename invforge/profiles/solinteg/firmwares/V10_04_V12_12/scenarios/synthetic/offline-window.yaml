@@ -1,0 +1,27 @@
+# Synthetic scenario -- NOT captured from a real device. The Modbus TCP
+# listener is genuinely unreachable during the offline: window (see
+# core/connectivity.py), then comes back -- exercises stale-data
+# detection and reconnect handling.
+static:
+  unit_255:
+    10000: "SYNTH-OFFLINE-0001"   # device_sn
+    10008: 7684           # inverter_model (0x1E04 -> type 30 / model 4 = MHT-10K-25)
+    10011: [2564, 0]      # firmware_version bytes 0A 04 00 00
+    10105: 2              # inverter_working_status (2 = on-grid)
+    10112: [0, 0]         # fault_flag1
+    10114: [0, 0]         # fault_flag2
+    10120: [0, 0]         # fault_flag3
+    11015: 5000           # grid_frequency (gain 100 -> 50.00 Hz)
+    11028: [0, 1200]     # pv_input_power_total (U32, gain 1000)
+    30254: 4515           # battery_voltage (gain 10 -> 451.5 V)
+    30255: 0              # battery_current (idle)
+    30256: 1              # battery_mode
+    30258: 0              # battery_power (idle)
+    33000: 6200          # battery_soc (gain 100)
+    33001: 10000         # battery_soh (gain 100)
+    33002: 33             # bms_status
+    40004: "SOLINTEG"     # sunspec_m1_mn
+    40052: "SYNTH-OFFLINE-0001"   # sunspec_m1_sn
+
+offline:
+  - { start: 3, end: 8 }   # unreachable for 5s starting at scenario t=3
