@@ -25,7 +25,9 @@ projekthez építettünk; ide az első profilként került át
 (`invforge/profiles/sigenergy/`), hogy ugyanez a szimulátor bővíthető
 legyen más inverter/BESS családokkal is (Deye/SunSynk, Victron GX,
 Growatt, SolarEdge, ...), ahogy azokra a sigennut által támogatott NUT
-driver-fejlesztésnek, vagy más felhasználóknak szüksége lesz.
+driver-fejlesztésnek, vagy más felhasználóknak szüksége lesz. A második
+profil, az `invforge/profiles/solinteg/`, egy Solinteg MHT hibrid invertert
+modellez.
 
 ## Gyorsindítás
 
@@ -45,7 +47,8 @@ elérhető opciókról, ahelyett hogy csendben találgatna.
 Ezután irányíts bármilyen Modbus TCP klienst a `127.0.0.1:5020` címre —
 ugyanazokkal az unit/regiszter-címekkel, mint amelyeket a profil modellezett
 valódi eszköz használ. A Sigenergy SigenStor a 247-es unitot (plant) és az
-1-es unitot (inverter stringek) használja.
+1-es unitot (inverter stringek) használja. A Solinteg MHT a 255-ös unitot
+használja, kizárólag holding regiszterekkel (FC3).
 
 ## HTTP vezérlő API (alapértelmezetten a 8080-as porton)
 
@@ -146,6 +149,26 @@ A Sigenergy regisztertáblázata szándékosan nem a teljes, ~280 bejegyzésből
 modul-docstringet (az UPS/akkumulátor-tartalék driver szempontjából
 releváns részhalmaz, megegyezve azzal, amit a validáláshoz használt
 konkrét valódi telepítés ténylegesen tartalmaz).
+
+A Solinteg-profil épp az ellenkező utat járja: *mindent* lefed, amit a
+valódi eszköz kiszolgál. Egy valódi MHT-10K-25 teljes, 0–65535 közötti
+címtartományának csak olvasó végigpásztázása nagyjából 2000 mezőt talált.
+Ebből kb. 200 a Solinteg V00.03-as regisztertáblázata szerint kapott
+nevet, kb. 220 az eszköz által a 40000–40325 tartományban szintén
+kiajánlott SunSpec modellek szerint, a többi pedig dokumentálatlan,
+`reg_<cím>` nevű bejegyzés. Ezek kézzel írt Python helyett egy generált
+`register_map.csv` fájlban vannak. Ez a firmware csak kb. 1650 konkrét
+címet fogad el egy olvasás kezdőcímeként (ezeket a `read_anchors.txt`
+sorolja fel), így a `non_anchor_addresses` itt a térkép tartományának
+minden más címéből áll elő. A lefedetlen szavak a valódi eszközön
+`0xFFFF`-ként olvashatók; ezt a `Profile.fill_value` reprodukálja
+(alapértéke `0`). Az eszköz azon furcsaságait, amelyeket a szimulátor
+*nem* reprodukál, az
+`invforge/profiles/solinteg/firmwares/V10_04_V12_12/registers.py`
+modul-docstringje sorolja fel. Ilyen például, hogy a 4000-es regiszter
+olvasása után a valódi inverter üresen adja vissza a sorozatszámát,
+amíg az a kapcsolat nyitva van, és hogy a DuoCom stick egyszerre
+legfeljebb két Modbus TCP klienst fogad.
 
 ## Új gyártói profil hozzáadása
 

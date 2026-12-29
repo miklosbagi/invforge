@@ -55,15 +55,18 @@ class IllegalAwareBlock(ModbusSequentialDataBlock):  # type: ignore[misc]
 
 
 def build_blocks(profile: Profile) -> dict[int, IllegalAwareBlock]:
-    """Empty (all-zero) datastore block per unit id in the profile. Illegal
-    addresses (e.g. a register a real device 400s on) get set separately
-    via apply_exceptions(), since they can vary per scenario."""
+    """Empty datastore block per unit id in the profile, every word set to
+    the profile's fill_value. Illegal addresses (e.g. a register a real
+    device 400s on) get set separately via apply_exceptions(), since they
+    can vary per scenario."""
     blocks: dict[int, IllegalAwareBlock] = {}
     for unit in profile.units:
         regs = profile.registers_for(unit)
         start = min(r.address for r in regs)
         end = max(r.address + r.count for r in regs)  # exclusive
-        blocks[unit] = IllegalAwareBlock(start, [0] * (end - start), non_anchor_addresses=profile.non_anchor_addresses)
+        blocks[unit] = IllegalAwareBlock(
+            start, [profile.fill_value] * (end - start), non_anchor_addresses=profile.non_anchor_addresses
+        )
     return blocks
 
 
